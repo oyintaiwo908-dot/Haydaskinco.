@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation"
 import { Check, XCircle } from "lucide-react"
 import { useCart } from "@/components/cart-provider"
 import { buttonVariants } from "@/components/ui/button"
+import { trackMetaEvent } from "@/lib/meta-pixel"
 
 function Spinner({ label }: { label: string }) {
   return (
@@ -39,6 +40,17 @@ function CallbackInner() {
         if (cancelled) return
         if (res.ok && data.ok) {
           clearCart()
+          // One Purchase per order, even if this page is reloaded.
+          try {
+            const key = `meta-purchase:${reference}`
+            if (!sessionStorage.getItem(key)) {
+              sessionStorage.setItem(key, "1")
+              const value = Number(data.total)
+              trackMetaEvent("Purchase", Number.isFinite(value) && value > 0 ? { value, currency: "NGN" } : undefined)
+            }
+          } catch {
+            // Storage unavailable: skip tracking.
+          }
           setResult({ status: "ok", message: data.message ?? "Payment confirmed." })
         } else {
           setResult({ status: "fail", message: data.error ?? data.message ?? "Payment could not be verified." })

@@ -51,6 +51,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         ok: true,
         reference,
+        total: Number(order.total),
         message: "Payment already confirmed.",
       })
     }
@@ -101,6 +102,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         ok: true,
         reference,
+        total: Number(order.total),
         message: result.message ?? "Payment confirmed.",
       })
     }

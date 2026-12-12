@@ -11,6 +11,7 @@ import { AnnouncementBar } from '@/components/announcement-bar'
 import { WhatsAppWidget } from '@/components/whatsapp-widget'
 import { NewsletterPopup } from '@/components/newsletter-popup'
 import { HideOnCheckout } from '@/components/hide-on-checkout'
+import { MetaPixel } from '@/components/meta-pixel'
 import { ViewTransition } from '@/components/motion/view-transition'
 import { HoldingGate } from '@/components/holding-gate'
 import { HoldingPage } from '@/components/holding-page'
@@ -56,6 +57,7 @@ export default function StorefrontLayout({ children }: { children: React.ReactNo
           <WhatsAppWidget />
           <NewsletterPopup />
           {process.env.NODE_ENV === 'production' && <Analytics />}
+          {process.env.NODE_ENV === 'production' && <MetaPixel />}
         </SearchProvider>
       </FavoritesProvider>
     </CartProvider>

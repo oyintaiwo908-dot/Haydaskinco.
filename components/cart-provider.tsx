@@ -1,5 +1,6 @@
 "use client"
 
+import { trackMetaEvent } from "@/lib/meta-pixel"
 import {
   createContext,
   useContext,
@@ -176,6 +177,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     // base = catalog base; sku = selected variant absolute (or base)
     const basePrice = product.listPrice ?? product.price
     const skuPrice = product.skuPrice ?? basePrice
+    trackMetaEvent("AddToCart", {
+      content_ids: [product.id],
+      content_name: product.name,
+      content_type: "product",
+      value: Number(skuPrice) || 0,
+      currency: "NGN",
+    })
 
     setItems((prev) => {
       const existing = prev.find((item) => item.id === product.id)
