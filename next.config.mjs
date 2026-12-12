@@ -36,11 +36,11 @@ function contentSecurityPolicy() {
   const supabaseWs = supabaseHost ? `wss://${supabaseHost}` : ""
   return [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
+    "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://connect.facebook.net",
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: ${supabase}`.trim(),
+    `img-src 'self' data: blob: https://www.facebook.com ${supabase}`.trim(),
     "font-src 'self' data:",
-    `connect-src 'self' ${supabase} ${supabaseWs} https://va.vercel-scripts.com`.replace(/\s+/g, " ").trim(),
+    `connect-src 'self' ${supabase} ${supabaseWs} https://va.vercel-scripts.com https://www.facebook.com https://connect.facebook.net`.replace(/\s+/g, " ").trim(),
     "frame-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",

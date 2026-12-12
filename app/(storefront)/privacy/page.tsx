@@ -31,6 +31,7 @@ export default function PrivacyPage() {
             <li>Newsletter email if you subscribe</li>
             <li>Messages you send via contact or wholesale forms</li>
             <li>Basic usage data via privacy-friendly analytics on our live site</li>
+            <li>Page visits, add-to-cart and purchase events shared with Meta (Facebook and Instagram) through the Meta Pixel, to measure and improve our adverts</li>
           </ul>
         </section>
 
