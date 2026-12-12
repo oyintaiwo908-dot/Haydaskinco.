@@ -190,6 +190,8 @@ export const metadata: Metadata = {
     'apple-mobile-web-app-title': 'HAYDA SKINCo.',
     'mobile-web-app-capable': 'yes',
     'theme-color': '#293049',
+    // Proves to Meta that this domain belongs to the HAYDA SKINCO business portfolio.
+    'facebook-domain-verification': '48xfdo9c2zuxcdzayn4jyvsejq2wpo',
   },
 }
 
