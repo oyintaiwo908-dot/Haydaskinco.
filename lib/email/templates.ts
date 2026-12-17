@@ -25,6 +25,8 @@ const BRAND = {
   muted: "#6B7280",
   line: "#F0B8C3",
   softInk: "#3D4A66",
+  /** The pink full stop from the logo. */
+  fullStop: "#DC6F81",
 }
 
 /** Resolve relative public paths to absolute URLs for email clients. */
@@ -68,44 +70,33 @@ function promoBlock(code: string, caption?: string): string {
   </table>`
 }
 
-/** Full-bleed visual hero under the logo header. */
+/**
+ * Solid navy headline band under the logo header.
+ * Deliberately has no photo: stock props and other brands' product shots
+ * (e.g. the first item in an order) must not sit behind HAYDA's own headline.
+ */
 function heroBand(opts: {
-  image: string
   eyebrow: string
   title: string
   subtitle?: string
 }): string {
+  const title = opts.title.trim()
+  // Brand full stop: a pink period closes the headline unless it already ends in punctuation.
+  const fullStop = /[.!?…]$/.test(title) ? "" : `<span style="color:${BRAND.fullStop};">.</span>`
   return `<table width="100%" cellpadding="0" cellspacing="0" role="presentation">
     <tr>
-      <td background="${escapeHtml(absUrl(opts.image))}" bgcolor="${BRAND.ink}" style="background-color:${BRAND.ink};background-image:url('${escapeHtml(absUrl(opts.image))}');background-size:cover;background-position:center;">
-        <!--[if gte mso 9]>
-        <v:rect xmlns:v="urn:schemas-microsoft-com:vml" fill="true" stroke="false" style="width:600px;height:220px;">
-          <v:fill type="frame" src="${escapeHtml(absUrl(opts.image))}" color="${BRAND.ink}" />
-          <v:textbox inset="0,0,0,0">
-        <![endif]-->
-        <div style="background:linear-gradient(180deg,rgba(41,48,73,0.35) 0%,rgba(41,48,73,0.88) 100%);">
-          <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
-            <tr>
-              <td style="padding:48px 32px 40px;text-align:left;">
-                <p style="margin:0 0 10px;font-family:system-ui,-apple-system,sans-serif;font-size:11px;letter-spacing:0.24em;text-transform:uppercase;color:${BRAND.crimson};font-weight:600;">
-                  ${escapeHtml(opts.eyebrow)}
-                </p>
-                <h1 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.2;font-weight:500;color:${BRAND.white};">
-                  ${escapeHtml(opts.title)}
-                </h1>
-                ${
-                  opts.subtitle
-                    ? `<p style="margin:12px 0 0;font-family:system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.6;color:rgba(255,255,255,0.82);max-width:420px;">${escapeHtml(opts.subtitle)}</p>`
-                    : ""
-                }
-              </td>
-            </tr>
-          </table>
-        </div>
-        <!--[if gte mso 9]>
-          </v:textbox>
-        </v:rect>
-        <![endif]-->
+      <td bgcolor="${BRAND.ink}" style="background-color:${BRAND.ink};padding:44px 32px 40px;text-align:left;">
+        <p style="margin:0 0 10px;font-family:system-ui,-apple-system,sans-serif;font-size:11px;letter-spacing:0.24em;text-transform:uppercase;color:${BRAND.crimson};font-weight:600;">
+          ${escapeHtml(opts.eyebrow)}
+        </p>
+        <h1 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.2;font-weight:500;color:${BRAND.white};">
+          ${escapeHtml(title)}${fullStop}
+        </h1>
+        ${
+          opts.subtitle
+            ? `<p style="margin:12px 0 0;font-family:system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.6;color:rgba(255,255,255,0.82);max-width:420px;">${escapeHtml(opts.subtitle)}</p>`
+            : ""
+        }
       </td>
     </tr>
   </table>`
@@ -200,9 +191,9 @@ function layout(
               <!-- Logo header -->
               <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
                 <tr>
-                  <td style="padding:22px 28px;text-align:center;background:${BRAND.white};">
+                  <td style="padding:0;text-align:center;background:${BRAND.cream};font-size:0;line-height:0;">
                     <a href="${escapeHtml(getSiteUrl())}" style="text-decoration:none;">
-                      <img src="${escapeHtml(logoUrl())}" alt="HAYDA SKINCo." width="128" style="display:block;margin:0 auto;width:128px;max-width:55%;height:auto;border:0;" />
+                      <img src="${escapeHtml(absUrl("/email-header.jpg"))}" alt="HAYDA SKINCo." width="598" style="display:block;width:100%;max-width:598px;height:auto;border:0;" />
                     </a>
                   </td>
                 </tr>
@@ -277,7 +268,6 @@ export function orderConfirmationHtml(opts: {
   /** Overrides the default delivery sentence (e.g. GIG terminal pickup). */
   deliveryLine?: string
 }): string {
-  const firstImage = opts.items.find(i => i.image)?.image || "/product-serum.png"
 
   return layout(
     "Thank you for your order",
@@ -309,7 +299,6 @@ export function orderConfirmationHtml(opts: {
     {
       preheader: `Thank you for your order ${opts.reference} (${naira(opts.total)}). We’re packing it with care.`,
       hero: heroBand({
-        image: firstImage,
         eyebrow: "Order confirmed",
         title: "Thank you for your order",
         subtitle: "We’re packing your order with care.",
@@ -356,7 +345,6 @@ export function orderShippedHtml(opts: {
     {
       preheader: `Your order ${opts.reference} is on its way. Packed with care and heading to you.`,
       hero: heroBand({
-        image: "/brand-story.png",
         eyebrow: "Shipping update",
         title: "Your order is on its way",
         subtitle: "Packed with care and heading to you.",
@@ -392,7 +380,6 @@ export function orderFulfilledHtml(opts: {
     {
       preheader: `Order ${opts.reference} delivered`,
       hero: heroBand({
-        image: "/hero-skincare.png",
         eyebrow: "Delivered",
         title: "Rewards unlocked",
         subtitle: "Your skincare has arrived. Make it yours.",
@@ -430,7 +417,6 @@ export function welcomeHtml(opts: { name: string }): string {
     {
       preheader: "Your HAYDA SKINCo. account is ready",
       hero: heroBand({
-        image: "/product-cream.png",
         eyebrow: "You’re in",
         title: "Welcome to the HAYDA family",
         subtitle: "Premium skincare for Nigerian skin and climate.",
@@ -465,7 +451,6 @@ export function rewardPromoHtml(opts: {
     {
       preheader: `Your ${naira(opts.discountNgn)} reward code: ${opts.promoCode}`,
       hero: heroBand({
-        image: "/product-oil.png",
         eyebrow: "Member perk",
         title: "Treat yourself",
         subtitle: `${naira(opts.discountNgn)} waiting for your next order.`,
@@ -494,7 +479,6 @@ export function newsletterWelcomeHtml(opts: { promoCode: string }): string {
     {
       preheader: `Your 10% off code: ${opts.promoCode}`,
       hero: heroBand({
-        image: "/journal-glow.png",
         eyebrow: "Subscriber perk",
         title: "A welcome gift from us",
         subtitle: "Exclusive drops, rewards, and offers in your inbox.",
@@ -537,7 +521,6 @@ export function contactNotifyHtml(opts: {
     {
       preheader: `Contact from ${opts.name}: ${opts.topic}`,
       hero: heroBand({
-        image: "/product-toner.png",
         eyebrow: "Admin alert",
         title: "Someone reached out",
         subtitle: "A new message landed in your contact inbox.",
@@ -591,7 +574,6 @@ export function wholesaleNotifyHtml(opts: {
     {
       preheader: `Wholesale enquiry from ${opts.business}`,
       hero: heroBand({
-        image: "/brand-story.png",
         eyebrow: "B2B lead",
         title: opts.business || "Wholesale interest",
         subtitle: "A retailer or salon wants to partner with HAYDA.",
