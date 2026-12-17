@@ -191,9 +191,9 @@ function layout(
               <!-- Logo header -->
               <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
                 <tr>
-                  <td style="padding:22px 28px;text-align:center;background:${BRAND.white};">
+                  <td style="padding:0;text-align:center;background:${BRAND.cream};font-size:0;line-height:0;">
                     <a href="${escapeHtml(getSiteUrl())}" style="text-decoration:none;">
-                      <img src="${escapeHtml(logoUrl())}" alt="HAYDA SKINCo." width="128" style="display:block;margin:0 auto;width:128px;max-width:55%;height:auto;border:0;" />
+                      <img src="${escapeHtml(absUrl("/email-header.jpg"))}" alt="HAYDA SKINCo." width="598" style="display:block;width:100%;max-width:598px;height:auto;border:0;" />
                     </a>
                   </td>
                 </tr>
