@@ -225,7 +225,7 @@ export default async function FaqPage() {
           q: "Do you sell wholesale?",
           a: (
             <p>
-              Yes. Visit our <Link href="/wholesale" className={linkClass}>Wholesale page</Link> and fill in the
+              Yes. Visit our <Link href="/wholesale#apply" className={linkClass}>Wholesale page</Link> and fill in the
               application form. We review each application and share our price list with approved buyers.
             </p>
           ),

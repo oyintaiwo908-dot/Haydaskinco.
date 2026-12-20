@@ -71,7 +71,7 @@ test.describe("contact page", () => {
     await expect(main.getByText("Ibadan, Nigeria. Nationwide delivery.")).toBeVisible()
     await expect(main.getByRole("link", { name: "haydaskinco on Instagram" })).toHaveAttribute("href", /instagram\.com\//)
     await expect(main.getByText(/Message us your skin type, concerns and budget for a personal recommendation\./)).toBeVisible()
-    await expect(main.getByRole("link", { name: "Visit our Wholesale page" })).toHaveAttribute("href", "/wholesale")
+    await expect(main.getByRole("link", { name: "Visit our Wholesale page" })).toHaveAttribute("href", "/wholesale#apply")
   })
 })
 

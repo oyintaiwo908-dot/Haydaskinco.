@@ -60,7 +60,7 @@ const details: { icon: typeof Mail; title: string; body: ReactNode }[] = [
     body: (
       <>
         Interested in buying in bulk?{" "}
-        <Link href="/wholesale" className={linkClass}>
+        <Link href="/wholesale#apply" className={linkClass}>
           Visit our Wholesale page
         </Link>{" "}
         to apply.
