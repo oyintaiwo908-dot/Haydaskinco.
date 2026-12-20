@@ -22,6 +22,11 @@ const MINIMUMS = [
 
 const inputClass = "input-field"
 
+/** Products shown before "Show more": full rows at 2, 3 and 4 columns. */
+const FIRST_PRODUCTS = 12
+/** Brand names shown before "Show all brands". */
+const FIRST_BRANDS = 24
+
 /**
  * The wholesale WhatsApp group (client, Dec 2026). Visitors land here after sending an
  * enquiry; the owner approves join requests once she has checked the enquiry in the admin.
@@ -39,6 +44,8 @@ export default function WholesalePage() {
   const [products, setProducts] = useState<Product[]>([])
   const [productsLoading, setProductsLoading] = useState(true)
   const [brands, setBrands] = useState<Brand[]>([])
+  const [showAllProducts, setShowAllProducts] = useState(false)
+  const [showAllBrands, setShowAllBrands] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -83,18 +90,121 @@ export default function WholesalePage() {
     }
   }
 
+  const visibleProducts = showAllProducts ? products : products.slice(0, FIRST_PRODUCTS)
+  const hiddenProducts = products.length - visibleProducts.length
+  const visibleBrands = showAllBrands ? brands : brands.slice(0, FIRST_BRANDS)
+
+  /*
+   * Order (client, Dec 2026): "Shop Wholesale" in the menu opens this page, so the products
+   * come first. Then the account tiers, then the application form beside the brands we
+   * supply. "Apply" links elsewhere on the site point at /wholesale#apply (the form).
+   */
   return (
     <div className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
-      <header className="max-w-2xl border-b border-border pb-8">
-        <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.28em] text-gold">For Businesses</p>
-        <h1 className="font-serif text-4xl font-medium md:text-5xl">Wholesale Store</h1>
-        <p className="mt-3 max-w-xl text-pretty text-base font-light leading-relaxed text-muted-foreground">
-          Supply your salon, spa, clinic, or store with authentic skincare. The tiers below set the minimum order and the discount. Delivery is nationwide.
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6 border-b border-border pb-8">
+        <div className="max-w-2xl">
+          <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.28em] text-gold">For Businesses</p>
+          <h1 className="font-serif text-4xl font-medium md:text-5xl">Wholesale Store</h1>
+          <p className="mt-3 max-w-xl text-pretty text-base font-light leading-relaxed text-muted-foreground">
+            Supply your salon, spa, clinic, or store with authentic skincare. Shop the volume prices below, or apply for a wholesale account. Delivery is nationwide.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a
+            href="#apply"
+            className="inline-flex min-h-12 items-center bg-foreground px-7 py-3 text-xs font-medium uppercase tracking-[0.18em] text-background transition-colors hover:bg-gold hover:text-gold-foreground"
+          >
+            Apply for wholesale
+          </a>
+          <a
+            href="#wholesale-tiers"
+            className="text-xs font-medium uppercase tracking-[0.15em] text-gold hover:underline"
+          >
+            See account tiers
+          </a>
+        </div>
       </header>
 
-      <section className="mt-10" aria-labelledby="wholesale-tiers">
-        <h2 id="wholesale-tiers" className="font-serif text-2xl font-medium">Account tiers</h2>
+      <section className="mt-10" aria-labelledby="wholesale-products">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="wholesale-products" className="font-serif text-2xl font-medium">Volume pricing</h2>
+            <p className="mt-1 max-w-xl text-sm font-light text-muted-foreground">
+              Products with quantity breaks: buy more, pay less per unit. Tap through to order on the product page.
+            </p>
+          </div>
+          <Link
+            href="/shop"
+            className="text-xs font-medium uppercase tracking-[0.15em] text-gold hover:underline"
+          >
+            Browse full shop →
+          </Link>
+        </div>
+
+        {productsLoading ? (
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: FIRST_PRODUCTS }).map((_, i) => (
+              <div key={i} className="border border-border">
+                <div className="aspect-square animate-pulse bg-muted/50" />
+                <div className="space-y-2 p-4">
+                  <div className="h-3 w-3/4 animate-pulse bg-muted/50" />
+                  <div className="h-3 w-1/2 animate-pulse bg-muted/40" />
+                  <div className="mt-3 h-4 w-2/3 animate-pulse bg-muted/50" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : products.length === 0 ? (
+          <div className="border border-dashed border-border px-6 py-14 text-center">
+            <p className="font-serif text-xl font-medium">No volume deals yet</p>
+            <p className="mx-auto mt-2 max-w-md text-sm font-light text-muted-foreground">
+              Products with tiered wholesale pricing will appear here once they&apos;re set up in the catalogue.
+            </p>
+            <Link
+              href="/shop"
+              className="mt-6 inline-block border border-foreground px-6 py-3 text-xs font-medium uppercase tracking-[0.15em] transition-colors hover:bg-foreground hover:text-background"
+            >
+              Shop all products
+            </Link>
+          </div>
+        ) : (
+          <>
+            <div id="wholesale-product-grid" className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+              {visibleProducts.map((product, i) => (
+                <WholesaleProductCard key={product.id} product={product} index={i} />
+              ))}
+            </div>
+            {hiddenProducts > 0 && (
+              <div className="mt-8 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllProducts(true)}
+                  aria-controls="wholesale-product-grid"
+                  className="min-h-12 border border-foreground px-8 py-3 text-xs font-medium uppercase tracking-[0.15em] transition-colors hover:bg-foreground hover:text-background"
+                >
+                  Show {hiddenProducts} more
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+
+      <section className="mt-20 border-t border-border pt-14" aria-labelledby="wholesale-tiers">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="wholesale-tiers" className="scroll-mt-24 font-serif text-2xl font-medium">Account tiers</h2>
+            <p className="mt-1 max-w-xl text-sm font-light text-muted-foreground">
+              A higher minimum order includes a larger discount.
+            </p>
+          </div>
+          <a
+            href="#apply"
+            className="text-xs font-medium uppercase tracking-[0.15em] text-gold hover:underline"
+          >
+            Apply for wholesale →
+          </a>
+        </div>
         <div className="mt-5 grid gap-4 md:grid-cols-3">
           {MINIMUMS.map((tier, i) => (
             <article
@@ -113,7 +223,7 @@ export default function WholesalePage() {
       </section>
 
       <section className="mt-14 grid items-start gap-12 lg:grid-cols-2">
-        <div className="order-1 border border-border p-6 sm:p-8 lg:order-2">
+        <div id="apply" className="order-1 scroll-mt-24 border border-border p-6 sm:p-8 lg:order-2">
           {submitted ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <div className="mb-4 flex size-14 items-center justify-center rounded-full bg-green-50">
@@ -139,7 +249,7 @@ export default function WholesalePage() {
             </div>
           ) : (
             <>
-              <h2 className="mb-1 font-serif text-2xl font-medium">Wholesale enquiry</h2>
+              <h2 className="mb-1 font-serif text-2xl font-medium">Apply for wholesale</h2>
               <p className="mb-6 text-sm font-light text-muted-foreground">
                 Tell us about your business and the brands you need.
               </p>
@@ -196,6 +306,33 @@ export default function WholesalePage() {
         </div>
 
         <div className="order-2 space-y-10 lg:order-1">
+          {brands.length > 0 && (
+            <div>
+              <h2 className="mb-1 font-serif text-2xl font-medium">Brands we supply</h2>
+              <p className="mb-4 text-sm font-light text-muted-foreground">
+                Tell us which ones you need when you apply.
+              </p>
+              <div id="wholesale-brands" className="flex flex-wrap gap-2">
+                {visibleBrands.map(b => (
+                  <span key={b.id} className="border border-border px-3 py-1.5 text-xs font-light text-muted-foreground">
+                    {b.name}
+                  </span>
+                ))}
+              </div>
+              {brands.length > FIRST_BRANDS && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllBrands(v => !v)}
+                  aria-expanded={showAllBrands}
+                  aria-controls="wholesale-brands"
+                  className="mt-4 inline-flex min-h-11 items-center text-xs font-medium uppercase tracking-[0.15em] text-gold hover:underline"
+                >
+                  {showAllBrands ? "Show fewer brands" : `Show all ${brands.length} brands`}
+                </button>
+              )}
+            </div>
+          )}
+
           <div>
             <h2 className="mb-6 font-serif text-2xl font-medium">Why partner with HAYDA?</h2>
             <div className="space-y-5">
@@ -212,71 +349,7 @@ export default function WholesalePage() {
               ))}
             </div>
           </div>
-
-          {brands.length > 0 && (
-            <div>
-              <h2 className="mb-3 font-serif text-xl font-medium">Brands we supply</h2>
-              <div className="flex flex-wrap gap-2">
-                {brands.map(b => (
-                  <span key={b.id} className="border border-border px-3 py-1.5 text-xs font-light text-muted-foreground">
-                    {b.name}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
-      </section>
-
-      <section className="mt-20 border-t border-border pt-14">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="font-serif text-2xl font-medium">Volume pricing</h2>
-            <p className="mt-1 max-w-xl text-sm font-light text-muted-foreground">
-              Products with quantity breaks: buy more, pay less per unit. Tap through to order on the product page.
-            </p>
-          </div>
-          <Link
-            href="/shop"
-            className="text-xs font-medium uppercase tracking-[0.15em] text-gold hover:underline"
-          >
-            Browse full shop →
-          </Link>
-        </div>
-
-        {productsLoading ? (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="border border-border">
-                <div className="aspect-square animate-pulse bg-muted/50" />
-                <div className="space-y-2 p-4">
-                  <div className="h-3 w-3/4 animate-pulse bg-muted/50" />
-                  <div className="h-3 w-1/2 animate-pulse bg-muted/40" />
-                  <div className="mt-3 h-4 w-2/3 animate-pulse bg-muted/50" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : products.length === 0 ? (
-          <div className="border border-dashed border-border px-6 py-14 text-center">
-            <p className="font-serif text-xl font-medium">No volume deals yet</p>
-            <p className="mx-auto mt-2 max-w-md text-sm font-light text-muted-foreground">
-              Products with tiered wholesale pricing will appear here once they&apos;re set up in the catalogue.
-            </p>
-            <Link
-              href="/shop"
-              className="mt-6 inline-block border border-foreground px-6 py-3 text-xs font-medium uppercase tracking-[0.15em] transition-colors hover:bg-foreground hover:text-background"
-            >
-              Shop all products
-            </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {products.map((product, i) => (
-              <WholesaleProductCard key={product.id} product={product} index={i} />
-            ))}
-          </div>
-        )}
       </section>
     </div>
   )
